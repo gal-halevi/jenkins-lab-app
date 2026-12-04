@@ -55,7 +55,21 @@ pipeline {
                 stage('Checks') {
                     failFast true
                     parallel {
-                        
+                        stage('Lint') {
+                            steps {
+                                sh 'ci/lint.sh'
+                            }
+                        }
+                        stage('Run Tests') {
+                            steps {
+                                sh 'ci/test.sh'
+                            }
+                            post {
+                                always {
+                                    junit testResults: "${env.PYTEST_REPORT}"
+                                }
+                            }
+                        }
                         stage('Security') {
                             steps {
                                 script {
