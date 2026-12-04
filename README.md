@@ -149,3 +149,22 @@ unzip -p dist/labapp-*.whl '*.dist-info/METADATA' | grep '^Version'  # inside th
 ```
 
 `/health` reports the installed version.
+
+## Merging
+
+`main` is protected. A PR can merge when:
+
+- The **`Jenkins`** check (posted by the Jenkins GitHub App) has passed. A failing build (red)
+  blocks the merge. An UNSTABLE build (warnings, e.g. a MEDIUM bandit finding) shows as
+  **neutral** and doesn't block; see [Security checks](#security-checks) for what counts as a warning.
+- The branch is **up to date** with `main`. If `main` has moved since the last build, update the
+  branch and let it build again.
+
+No one can bypass these rules, admins included.
+
+Other checks, like `Tests / …`, are for reviewers' information only: they show test results on
+the PR, but aren't required.
+
+**Pipeline changes need review.** The `Jenkins` check runs the PR's own Jenkinsfile, so a PR can
+change what is checked. The files that define or feed the pipeline are listed in
+`.github/CODEOWNERS`; changes to them need a review by an owner, beyond a passing check.

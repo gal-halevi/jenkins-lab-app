@@ -1,0 +1,9 @@
+# Pipeline definition and its inputs: changes here change what CI checks.
+/Jenkinsfile            @gal-halevi
+/ci/                    @gal-halevi
+/.github/               @gal-halevi
+/pyproject.toml         @gal-halevi
+/requirements.txt       @gal-halevi
+/requirements-dev.txt   @gal-halevi
+/.python-version        @gal-halevi
+/.shellcheckrc          @gal-halevi
