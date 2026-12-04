@@ -44,7 +44,8 @@ Needs the Python version in `.python-version` (`python3.12` on PATH, or set `PYT
 ci/shellcheck.sh
 ci/setup.sh          # recreates .venv from scratch every time
 ci/lint.sh
-ci/test.sh
+ci/test.sh                    # fast suite (skips tests marked slow), as in push and PR builds
+TEST_SUITE=full ci/test.sh    # everything, as in the nightly build
 ci/security.sh       # reports/pip-audit-*.json, reports/bandit.json
 ci/package.sh        # dist/labapp-<version>-py3-none-any.whl (+ .sha256)
 APP_VERSION=$(ci/version.sh) ci/verify.sh   # the wheel, installed like production

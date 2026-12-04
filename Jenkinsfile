@@ -9,6 +9,13 @@ pipeline {
         skipDefaultCheckout()
     }
 
+    // Nightly full run, on main only. Every branch runs this Jenkinsfile, so other branches and PRs
+    // get an empty spec (= no schedule). Jenkins saves triggers into the branch job when a build runs:
+    // a change here takes effect after that branch's next build.
+    triggers {
+        cron(env.BRANCH_NAME == 'main' ? 'TZ=Asia/Jerusalem\nH 2 * * *' : '')
+    }
+
     environment {
         PYTEST_REPORT = "reports/pytest-report.xml"
     }
@@ -47,7 +54,11 @@ pipeline {
                                 error('ci/version.sh printed no version')
                             }
                             env.APP_VERSION = version
-                            currentBuild.displayName = "${version} #${env.BUILD_NUMBER}"
+
+                            // A timer build is the nightly run: full test suite, marked in the build name.
+                            def nightly = !currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause').isEmpty()
+                            env.TEST_SUITE = nightly ? 'full' : 'fast'
+                            currentBuild.displayName = "${version}${nightly ? ' nightly' : ''} #${env.BUILD_NUMBER}"
                         }
                     }
                 }
