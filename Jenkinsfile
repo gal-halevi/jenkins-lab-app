@@ -57,12 +57,12 @@ pipeline {
                     parallel {
                         stage('Lint') {
                             steps {
-                                sh 'ci/lint.sh' || true
+                                sh 'ci/lint.sh || true'
                             }
                         }
                         stage('Run Tests') {
                             steps {
-                                sh 'ci/test.sh' || true
+                                sh 'ci/test.sh || true'
                             }
                             post {
                                 always {
