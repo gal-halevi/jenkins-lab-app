@@ -95,6 +95,12 @@ pipeline {
                 }
 
                 stage('Package') {
+                    when {
+                        anyOf {
+                            branch 'main'
+                            changeRequest()
+                        }
+                    }
                     steps {
                         sh 'ci/package.sh'
                         archiveArtifacts artifacts: "dist/**", fingerprint: true
@@ -105,6 +111,13 @@ pipeline {
         }
 
         stage('Verify') {
+            when {
+                beforeAgent true
+                anyOf {
+                    branch 'main'
+                    changeRequest()
+                }
+            }
             agent {
                 label 'python'
             }
