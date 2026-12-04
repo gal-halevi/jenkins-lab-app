@@ -7,4 +7,16 @@ require_venv
 
 PYTEST_REPORT="${PYTEST_REPORT:-reports/pytest-report.xml}"
 
-"$VENV_BIN/pytest" -m "not slow" --junitxml="$PYTEST_REPORT" tests/
+# fast (default): skips tests marked slow. full: everything; the nightly run uses it.
+TEST_SUITE="${TEST_SUITE:-fast}"
+case "$TEST_SUITE" in
+    fast) markers="not slow" ;;
+    full) markers="" ;;     # an empty -m expression selects all tests
+    *)
+        log "Unknown TEST_SUITE '$TEST_SUITE': expected fast or full."
+        exit 1
+        ;;
+esac
+
+log "Running the $TEST_SUITE test suite"
+"$VENV_BIN/pytest" -m "$markers" --junitxml="$PYTEST_REPORT" tests/
