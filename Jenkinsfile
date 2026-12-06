@@ -23,7 +23,15 @@ pipeline {
     stages {
         stage('Build') {
             agent {
-                label 'python'
+                dockerfile {
+                    filename 'Dockerfile'
+                    dir 'ci'
+                    label 'docker'
+                    // Pip cache from the agent, so downloads survive between builds (the directory must exist
+                    // and be owned by jenkins, or Docker creates it as root). HOME: the build's UID has no
+                    // home directory in the image, and tools that write to ~ need one.
+                    args '-v /home/jenkins/.cache/pip:/pip-cache -e PIP_CACHE_DIR=/pip-cache -e HOME=/tmp'
+                }
             }
             stages {
 
@@ -130,7 +138,12 @@ pipeline {
                 }
             }
             agent {
-                label 'python'
+                docker {
+                    // same base as ci/Dockerfile; update both together
+                    image 'python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016'
+                    label 'docker'
+                    args '-v /home/jenkins/.cache/pip:/pip-cache -e PIP_CACHE_DIR=/pip-cache -e HOME=/tmp'
+                }
             }
             steps {
                 deleteDir()
