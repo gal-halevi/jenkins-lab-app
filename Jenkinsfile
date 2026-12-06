@@ -22,6 +22,11 @@ pipeline {
 
     stages {
         stage('Build') {
+            options {
+                // The dockerfile agent reads ci/Dockerfile before any step runs, so the checkout must happen
+                // first: the automatic checkout, not a step inside the container.
+                skipDefaultCheckout(false)
+            }
             agent {
                 dockerfile {
                     filename 'Dockerfile'
@@ -34,13 +39,6 @@ pipeline {
                 }
             }
             stages {
-
-                stage('Clean & Checkout') {
-                    steps {
-                        deleteDir()
-                        checkout scm
-                    }
-                }
 
                 stage('Lint CI Scripts') {
                     steps {
