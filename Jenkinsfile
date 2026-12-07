@@ -144,10 +144,13 @@ pipeline {
                 }
             }
             steps {
-                deleteDir()
-                unstash "verify"
-                fingerprint "dist/*.whl"
-                sh 'ci/verify.sh'
+                // Work in a subdirectory: deleting the workspace itself would delete the directory
+                // the container has mounted, and the next sh step would never start.
+                dir('verify') {
+                    deleteDir()
+                    unstash 'verify'
+                    sh 'ci/verify.sh'
+                }
             }
         }
     }
