@@ -22,17 +22,23 @@ pipeline {
 
     stages {
         stage('Build') {
+            options {
+                // The dockerfile agent reads ci/Dockerfile before any step runs, so the checkout must happen
+                // first: the automatic checkout, not a step inside the container.
+                skipDefaultCheckout(false)
+            }
             agent {
-                label 'python'
+                dockerfile {
+                    filename 'Dockerfile'
+                    dir 'ci'
+                    label 'docker'
+                    // Pip cache from the agent, so downloads survive between builds (the directory must exist
+                    // and be owned by jenkins, or Docker creates it as root). HOME: the build's UID has no
+                    // home directory in the image, and tools that write to ~ need one.
+                    args '-v /home/jenkins/.cache/pip:/pip-cache -e PIP_CACHE_DIR=/pip-cache -e HOME=/tmp'
+                }
             }
             stages {
-
-                stage('Clean & Checkout') {
-                    steps {
-                        deleteDir()
-                        checkout scm
-                    }
-                }
 
                 stage('Lint CI Scripts') {
                     steps {
@@ -130,13 +136,21 @@ pipeline {
                 }
             }
             agent {
-                label 'python'
+                docker {
+                    // same base as ci/Dockerfile; update both together
+                    image 'python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016'
+                    label 'docker'
+                    args '-v /home/jenkins/.cache/pip:/pip-cache -e PIP_CACHE_DIR=/pip-cache -e HOME=/tmp'
+                }
             }
             steps {
-                deleteDir()
-                unstash "verify"
-                fingerprint "dist/*.whl"
-                sh 'ci/verify.sh'
+                // Work in a subdirectory: deleting the workspace itself would delete the directory
+                // the container has mounted, and the next sh step would never start.
+                dir('verify') {
+                    deleteDir()
+                    unstash 'verify'
+                    sh 'ci/verify.sh'
+                }
             }
         }
     }
